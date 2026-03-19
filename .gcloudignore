@@ -1,0 +1,9 @@
+# .gcloudignore
+# Ignore absolutely everything by default to prevent accidental uploads
+*
+
+# Strictly allow exactly what Cloud Run needs:
+!Dockerfile
+!main.py
+!requirements.txt
+!embeddings.json

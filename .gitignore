@@ -1,0 +1,25 @@
+# Environments
+venv/
+env/
+.env
+
+# Cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data / Media
+baseline_photos/
+test_photos/
+*.jpg
+*.jpeg
+*.png
+
+# Hidden files
+.DS_Store
+.idea/
+.vscode/
+
+# Ignore local embeddings (optional)
+# Depending on your privacy requirements, you may not want to version JSON face data
+# embeddings.json
