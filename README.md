@@ -42,8 +42,7 @@ Open your browser to visually confirm the clusters, type the runner's name, and 
 
 Ensure you have the Google Cloud CLI installed. We have securely configured an exclusive `.gcloudignore` list that guarantees only the four required files are sent to the cloud, protecting your privacy and saving build time.
 
-Update the `API_KEY=your_key_here` variable inside the script, and then run it:
-
+**Deploying Updates:** Note that `embeddings.json` is baked directly into your Cloud Run image. Whenever you run `enroll.py` and create new embeddings, you must re-run the deployment script to push the updated AI knowledge to the cloud:
 ```bash
 ./deploy.sh
 ```
@@ -54,4 +53,6 @@ This will deploy the fully self-contained Docker image securely to the `asia-sou
 
 A pristine Vanilla JS UI leverages the backend natively via CORS. To authorize your website, append your secure API Key to the URL string (e.g., `rh-auto-attendance.html?api_key=my_secure_key`). 
 
-The Javascript will asynchronously request predictions and construct the identified Session Roster dynamically!
+The Javascript will asynchronously request predictions and construct the identified Session Roster dynamically! 
+
+**Deploying UI Updates:** The frontend lives in your `deepakvadgama.github.io` repository. When you make changes to the frontend (`rh-auto-attendance.md`), simply commit and push your changes to GitHub to trigger a GitHub Pages rebuild.

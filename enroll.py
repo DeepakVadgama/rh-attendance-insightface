@@ -81,6 +81,40 @@ def process_photos(folder_path):
             clusters[label]["crops"].append(all_faces[idx]["crop"])
             
     print(f"Found {len(clusters)} unique face cluster(s).")
+    
+    # Auto-matching with existing embeddings to propose names
+    existing_embs = {}
+    if os.path.exists("embeddings.json"):
+        import shutil
+        shutil.copy("embeddings.json", "embeddings_backup.json")
+        print("Backed up existing embeddings -> embeddings_backup.json")
+        try:
+            with open("embeddings.json", "r") as f:
+                existing_embs = json.load(f)
+        except Exception as e:
+            print(f"Warning: Could not read embeddings.json: {e}")
+            
+    for label, data in clusters.items():
+        data["suggested_name"] = ""
+        if not existing_embs:
+            continue
+            
+        cluster_mean = np.mean(data["embeddings"], axis=0)
+        cluster_mean = cluster_mean / np.linalg.norm(cluster_mean)
+        
+        best_name = ""
+        best_sim = 0.0
+        for name, emb in existing_embs.items():
+            emb_vec = np.array(emb)
+            sim = np.dot(cluster_mean, emb_vec)
+            if sim > best_sim:
+                best_sim = sim
+                best_name = name
+                
+        # 0.55 similarity threshold for auto-naming
+        if best_sim > 0.55:
+            data["suggested_name"] = best_name
+
     return clusters
 
 HTML_TEMPLATE = """
@@ -118,7 +152,7 @@ HTML_TEMPLATE = """
                 {% endfor %}
             </div>
             <div class="input-group">
-                <input type="text" name="cluster_{{ cluster_id }}" placeholder="Type Name (Leave blank to skip)">
+                <input type="text" name="cluster_{{ cluster_id }}" value="{{ data.suggested_name }}" placeholder="Type Name (Leave blank to skip)">
                 <span class="tag-count">{{ data.embeddings|length }} occurrences</span>
             </div>
         </div>
@@ -159,6 +193,14 @@ def save():
 
     with open("embeddings.json", "w") as f:
         json.dump(final_embeddings, f)
+        
+    try:
+        import os
+        if os.path.exists("embeddings_backup.json"):
+            os.remove("embeddings_backup.json")
+            print("Cleanup: Removed temporary embeddings_backup.json")
+    except Exception as e:
+        print(f"Warning: Could not remove backup: {e}")
         
     print(f"\nSaved {len(final_embeddings)} enrolled names to embeddings.json")
     
